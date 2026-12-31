@@ -78,10 +78,16 @@ export async function onRequest(context) {
         })
       }).catch(() => {}));
     } catch (e) { /* logging is optional */ }
-    return Response.redirect(
-      `https://refiere.slatesystems.io/?ref=${encodeURIComponent(partnerContactId)}`,
-      302
-    );
+    const to = `https://refiere.slatesystems.io/?ref=${encodeURIComponent(partnerContactId)}`;
+    // 60-DAY CREDIT ON EVERY SLATE ADDRESS (2026-12-29): the page's own cookie lives on this host only, and Safari cuts a cookie
+    // made by page script to 7 days. This one is made by the server for slatesystems.io, so the order form on slatesystems.io,
+    // crece. and grow. (assets/s2.js partnerKept) still finds the partner. First click wins: a kept partner is never replaced.
+    const kept = /(?:^|;\s*)slate_ref=[A-Za-z0-9]{12,40}(?:;|$)/.test(request.headers.get('cookie') || '');
+    const headers = new Headers({ Location: to, 'Cache-Control': 'no-store' });
+    if (!kept && /^[A-Za-z0-9]{12,40}$/.test(String(partnerContactId))) {
+      headers.append('Set-Cookie', `slate_ref=${partnerContactId}; Domain=slatesystems.io; Path=/; Max-Age=5184000; Secure; SameSite=Lax`);
+    }
+    return new Response(null, { status: 302, headers });
   } catch (e) {
     return next();
   }

@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Slate Systems - Te Recomend&oacute; un Contratista</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -245,7 +244,7 @@
 
         <p class="disclosure">
             La persona que te mand&oacute; este link gana una comisi&oacute;n si te registras. As&iacute; lo requiere la ley federal (FTC).
-            <br><a href="/terminos">T&eacute;rminos del Programa de Referidos</a> &middot; <a href="mailto:hello@slatesystems.io">hello@slatesystems.io</a>
+            <br><a href="/terminos">T&eacute;rminos del Programa de Referidos</a> &middot; <!--email_off--><a href="mailto:hello@slatesystems.io">hello@slatesystems.io</a><!--/email_off-->
         </p>
     </div>
 <script>
@@ -255,8 +254,8 @@
   // a ref already held is never overwritten. Every read and write is guarded, and the
   // page renders normally when neither store is available.
   var KEY='slate_ref', DAYS=60;
-  function readCookie(){try{var m=document.cookie.match('(^|;)\\s*'+KEY+'\\s*=\\s*([^;]+)');return m?m.pop():null;}catch(e){return null;}}
-  function writeCookie(v){try{var x=new Date();x.setTime(x.getTime()+DAYS*864e5);document.cookie=KEY+'='+v+';expires='+x.toUTCString()+';max-age='+(DAYS*86400)+';path=/;SameSite=Lax';}catch(e){}}
+  function readCookie(){try{var m=document.cookie.match('(^|;)\\s*'+KEY+'=([A-Za-z0-9]{12,40})(?=;|$)');return m?m.pop():null;}catch(e){return null;}}
+  function writeCookie(v){try{var x=new Date();x.setTime(x.getTime()+DAYS*864e5);document.cookie=KEY+'='+v+';expires='+x.toUTCString()+';max-age='+(DAYS*86400)+';path=/;SameSite=Lax'+(/(^|\.)slatesystems\.io$/i.test(location.hostname)?';domain=slatesystems.io;secure':'');}catch(e){}}
   function readStore(){try{return window.localStorage.getItem(KEY);}catch(e){return null;}}
   function writeStore(v){try{window.localStorage.setItem(KEY,v);}catch(e){}}
   var ref=null;
@@ -265,10 +264,11 @@
     ref=params.get('ref')||params.get('referred_by_contact_id');
   }catch(e){}
   // A GHL contact id is plain alphanumeric. Anything else never reaches a store.
-  if(ref&&!/^[A-Za-z0-9_-]{1,64}$/.test(ref)){ref=null;}
-  var stored=readCookie()||readStore();
+  if(ref&&!/^[A-Za-z0-9]{12,40}$/.test(ref)){ref=null;}
+  var good=function(v){return /^[A-Za-z0-9]{12,40}$/.test(v||'')?v:null;};var stored=good(readStore())||good(readCookie());   // first partner wins: the kept one beats a cookie the server just made
+  try{document.cookie=KEY+'=;path=/;max-age=0';}catch(e){}   // drop the old cookie of this one address; the slatesystems.io one stays
   if(!stored&&ref){writeCookie(ref);writeStore(ref);stored=ref;}
-  else if(stored){if(!readCookie()){writeCookie(stored);}if(!readStore()){writeStore(stored);}}
+  else if(stored){if(readCookie()!==stored){writeCookie(stored);}if(readStore()!==stored){writeStore(stored);}}
   var partnerId=stored||ref;
   window.slateRef=partnerId||null;
   if(partnerId){
